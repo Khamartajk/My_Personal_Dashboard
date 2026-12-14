@@ -1,0 +1,74 @@
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ContactStatus {
+  NEW
+  IN_PROGRESS
+  RESOLVED
+}
+
+enum TrainingStatus {
+  NEW
+  DISCUSSION
+  DATES_PROPOSED
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+}
+
+model ContactMessage {
+  id        String        @id @default(uuid())
+  name      String
+  email     String
+  subject   String?
+  message   String
+  status    ContactStatus @default(NEW)
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  @@index([status, createdAt])
+}
+
+model TrainingInquiry {
+  id               String        @id @default(uuid())
+  organization     String
+  contactName      String
+  email            String
+  phone            String?
+  trainingTopic    String
+  audience         String?
+  participantCount Int?
+  duration         String?
+  preferredDate    DateTime?
+  alternateDate    DateTime?
+  deliveryMode     String?
+  location         String?
+  requirements     String?
+  status           TrainingStatus @default(NEW)
+  adminNotes       String?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  @@index([status, createdAt])
+  @@index([preferredDate])
+}
+
+model PageView {
+  id         String   @id @default(uuid())
+  visitorId  String
+  pagePath   String
+  referrer   String?
+  deviceType String?
+  createdAt  DateTime @default(now())
+
+  @@index([visitorId, createdAt])
+  @@index([pagePath, createdAt])
+  @@index([createdAt])
+}
